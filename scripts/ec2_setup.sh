@@ -33,7 +33,7 @@ sudo install -m 0755 /tmp/minikube /usr/local/bin/minikube
 curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
 
 # --- Locust (load testing)
-sudo pip3 install --break-system-packages locust==2.32.4
+sudo pip3 install --break-system-packages --ignore-installed locust==2.32.4
 
 sudo systemctl restart docker
 sudo systemctl enable --now jenkins
