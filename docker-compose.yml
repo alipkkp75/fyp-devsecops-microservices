@@ -1,0 +1,64 @@
+# Used by the Jenkins "Functional Testing" stage to run the full stack + Selenium Grid.
+# IMAGE_PREFIX / IMAGE_TAG are supplied by the pipeline (defaults for local runs).
+name: fyp-functional
+
+x-db-env: &db-env
+  DATABASE_URL: postgresql://shop:shop123@postgres:5432/shopdb
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: shopdb
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop123
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shopdb"]
+      interval: 5s
+      retries: 10
+
+  user-service:
+    image: ${IMAGE_PREFIX:-fyp}/fyp-user-service:${IMAGE_TAG:-latest}
+    environment: *db-env
+    depends_on: { postgres: { condition: service_healthy } }
+
+  product-service:
+    image: ${IMAGE_PREFIX:-fyp}/fyp-product-service:${IMAGE_TAG:-latest}
+    environment:
+      <<: *db-env
+      SEARCH_WORK: "2000"
+    depends_on: { postgres: { condition: service_healthy } }
+
+  order-service:
+    image: ${IMAGE_PREFIX:-fyp}/fyp-order-service:${IMAGE_TAG:-latest}
+    environment:
+      <<: *db-env
+      USER_SERVICE_URL: http://user-service:5001
+      PRODUCT_SERVICE_URL: http://product-service:5002
+    depends_on: { postgres: { condition: service_healthy } }
+
+  frontend:
+    image: ${IMAGE_PREFIX:-fyp}/fyp-frontend:${IMAGE_TAG:-latest}
+    environment:
+      USER_SERVICE_URL: http://user-service:5001
+      PRODUCT_SERVICE_URL: http://product-service:5002
+      ORDER_SERVICE_URL: http://order-service:5003
+    depends_on: [user-service, product-service, order-service]
+    ports:
+      - "${FRONTEND_PORT:-8081}:5000"
+
+  selenium:
+    image: selenium/standalone-chrome:4.27.0
+    shm_size: 2gb
+    environment:
+      SE_NODE_MAX_SESSIONS: "2"
+
+  functional-tests:
+    build: ./tests/functional
+    profiles: ["test"]
+    environment:
+      BASE_URL: http://frontend:5000
+      SELENIUM_URL: http://selenium:4444/wd/hub
+    volumes:
+      - ./reports:/tests/reports
+    depends_on: [frontend, selenium]

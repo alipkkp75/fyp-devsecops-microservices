@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<h1 id="page-title">Product Catalogue</h1>
+<form class="inline" action="{{ url_for('search') }}" method="get">
+  <input id="search-input" name="q" placeholder="Search products...">
+  <button id="search-btn" type="submit">Search</button>
+</form>
+<table id="products-table">
+  <thead><tr><th>ID</th><th>Name</th><th>Price ($)</th><th>Stock</th></tr></thead>
+  <tbody>
+  {% for p in products %}
+    <tr class="product-row"><td>{{ p.id }}</td><td class="product-name">{{ p.name }}</td><td>{{ '%.2f' % p.price }}</td><td class="product-stock">{{ p.stock }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

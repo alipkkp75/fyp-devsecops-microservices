@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h1 id="page-title">Search results for "{{ q }}"</h1>
+<p id="result-count">{{ results|length }} result(s)</p>
+<table id="search-table">
+  <thead><tr><th>ID</th><th>Name</th><th>Price ($)</th><th>Stock</th></tr></thead>
+  <tbody>
+  {% for p in results %}
+    <tr class="result-row"><td>{{ p.id }}</td><td class="product-name">{{ p.name }}</td><td>{{ '%.2f' % p.price }}</td><td>{{ p.stock }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p><a href="{{ url_for('index') }}">&larr; Back to catalogue</a></p>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1 id="page-title">Users</h1>
+<form class="inline" id="user-form" action="{{ url_for('create_user') }}" method="post">
+  <input id="user-name" name="name" placeholder="Full name" required>
+  <input id="user-email" name="email" type="email" placeholder="Email" required>
+  <button id="create-user-btn" type="submit">Create User</button>
+</form>
+<table id="users-table">
+  <thead><tr><th>ID</th><th>Name</th><th>Email</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr class="user-row"><td>{{ u.id }}</td><td class="user-name">{{ u.name }}</td><td class="user-email">{{ u.email }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
