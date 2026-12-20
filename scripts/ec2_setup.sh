@@ -44,4 +44,5 @@ sudo -u jenkins -H kubectl get nodes
 
 # allow the ubuntu user to use the same cluster for demos
 mkdir -p ~/.kube && sudo cp /var/lib/jenkins/.kube/config ~/.kube/config && sudo chown -R ubuntu ~/.kube
+sudo systemctl restart jenkins   # pick up docker group membership
 echo "Jenkins initial admin password: $(sudo cat /var/lib/jenkins/secrets/initialAdminPassword)"
