@@ -10,6 +10,7 @@ if ! swapon --show | grep -q /swapfile; then
   echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 fi
 
+sudo rm -f /etc/apt/sources.list.d/jenkins.list   # make re-runs idempotent
 sudo apt-get update -y
 sudo apt-get install -y fontconfig openjdk-21-jre-headless curl git unzip conntrack python3-pip python3-venv jq
 
