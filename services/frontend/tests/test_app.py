@@ -82,3 +82,4 @@ def test_version_badge_rendered(client):
     with patch("app.requests.request", return_value=fake_response(200, [])):
         res = client.get("/")
     assert b'id="app-version"' in res.data
+    assert b"<title>ShopLite - " in res.data
