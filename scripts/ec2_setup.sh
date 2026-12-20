@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
-# One-time provisioning of the AWS EC2 host (Ubuntu 24.04, t3.xlarge, 40 GB gp3):
+# One-time provisioning of the AWS EC2 host (Ubuntu 24.04, m7i-flex.large 2 vCPU/8 GB, 30 GB gp3):
 # Jenkins + Docker + kubectl + Minikube + Helm + Locust. Run as the default 'ubuntu' user.
 set -euxo pipefail
 export DEBIAN_FRONTEND=noninteractive
+
+# --- 4 GB swap: 8 GB RAM is shared by Jenkins, Docker builds, Minikube and Prometheus
+if ! swapon --show | grep -q /swapfile; then
+  sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+  echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+fi
 
 sudo apt-get update -y
 sudo apt-get install -y fontconfig openjdk-21-jre-headless curl git unzip conntrack python3-pip python3-venv jq
@@ -32,7 +38,7 @@ sudo systemctl restart docker
 sudo systemctl enable --now jenkins
 
 # --- Minikube cluster owned by the jenkins user (so the pipeline can use kubectl directly)
-sudo -u jenkins -H minikube start --driver=docker --cpus=3 --memory=9g --disk-size=25g --kubernetes-version=stable
+sudo -u jenkins -H minikube start --driver=docker --cpus=2 --memory=5632mb --disk-size=15g --kubernetes-version=stable
 sudo -u jenkins -H minikube addons enable metrics-server
 sudo -u jenkins -H kubectl get nodes
 
