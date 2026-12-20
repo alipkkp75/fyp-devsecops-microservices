@@ -255,9 +255,16 @@ pipeline {
                     echo "### Removing Prometheus & Grafana"
                     kubectl delete -f monitoring/servicemonitor.yaml -f monitoring/alert-rules.yaml \
                                    -f monitoring/grafana-dashboard-configmap.yaml --ignore-not-found || true
-                    helm uninstall monitoring -n $MON_NAMESPACE --wait || true
-                    kubectl delete namespace $MON_NAMESPACE --ignore-not-found
+                    # delete operator-managed instances while the operator is still running (it owns their finalizers)
+                    kubectl -n $MON_NAMESPACE delete prometheus,alertmanager --all --ignore-not-found --timeout=120s || true
+                    helm uninstall monitoring -n $MON_NAMESPACE --wait --timeout 5m || true
+                    # safety net: release any finalizer left behind so the namespace can terminate
+                    for r in $(kubectl -n $MON_NAMESPACE get prometheus,alertmanager -o name 2>/dev/null); do
+                      kubectl -n $MON_NAMESPACE patch $r --type=merge -p '{"metadata":{"finalizers":[]}}' || true
+                    done
+                    kubectl delete namespace $MON_NAMESPACE --ignore-not-found --timeout=180s || true
                     kubectl get crd -o name | grep monitoring.coreos.com | xargs -r kubectl delete
+                    kubectl -n kube-system delete svc monitoring-kube-prometheus-kubelet --ignore-not-found
 
                     echo "### Removing Docker containers and images"
                     docker compose -p $COMPOSE_PROJECT down -v --remove-orphans || true
@@ -265,7 +272,7 @@ pipeline {
                       docker ps -aq --filter "ancestor=${DOCKERHUB_USER}/fyp-$s:${IMAGE_TAG}" | xargs -r docker rm -f
                       docker images -q "${DOCKERHUB_USER}/fyp-$s" | sort -u | xargs -r docker rmi -f
                     done
-                    docker images -q "${COMPOSE_PROJECT}-functional-tests" | xargs -r docker rmi -f
+                    docker images --format '{{.Repository}}:{{.Tag}}' | grep -E '^fyp-func-[0-9]+-functional-tests' | xargs -r docker rmi -f
                     docker image prune -f
 
                     echo "### Remaining resources"

@@ -14,7 +14,7 @@ prometheus:
     podMonitorSelectorNilUsesHelmValues: false
     ruleSelectorNilUsesHelmValues: false
     resources:
-      requests: { cpu: 200m, memory: 512Mi }
+      requests: { cpu: 100m, memory: 512Mi }
       limits: { memory: 1Gi }
 grafana:
   adminUser: admin

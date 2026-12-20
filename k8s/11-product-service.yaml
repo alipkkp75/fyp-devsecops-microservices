@@ -33,7 +33,7 @@ spec:
             - name: SEARCH_WORK
               value: "20000"
           resources:
-            requests: { cpu: 100m, memory: 128Mi }
+            requests: { cpu: 50m, memory: 128Mi }   # small request so the HPA can fit more replicas on the 2-CPU node
             limits: { cpu: 300m, memory: 256Mi }
           readinessProbe:
             httpGet: { path: /health, port: http }

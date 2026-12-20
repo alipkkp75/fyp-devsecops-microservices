@@ -17,7 +17,7 @@ spec:
         name: cpu
         target:
           type: Utilization
-          averageUtilization: 50     # % of the 100m CPU request
+          averageUtilization: 100    # % of the 50m CPU request (= 50m per pod)
   behavior:
     scaleUp:
       stabilizationWindowSeconds: 0
@@ -46,4 +46,4 @@ spec:
         name: cpu
         target:
           type: Utilization
-          averageUtilization: 60
+          averageUtilization: 120   # % of the 50m CPU request (= 60m per pod)
